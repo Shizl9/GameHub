@@ -12,6 +12,8 @@ builder.Services.AddDbContext<GameHubDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
+
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IPlayerRepository, PlayerRepository>();
@@ -21,6 +23,10 @@ builder.Services.AddScoped<IPlayerService, PlayerService>();
 builder.Services.AddScoped<IMatchRepository, MatchRepository>();
 
 builder.Services.AddScoped<IMatchService, MatchService>();
+
+builder.Services.AddScoped<IScoreRepository, ScoreRepository>();
+
+builder.Services.AddScoped<IScoreService, ScoreService>();
 
 var app = builder.Build();
 
