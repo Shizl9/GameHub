@@ -1,358 +1,302 @@
-# \# GameHub — Gaming Backend Management Platform
+\# GameHub
 
-# 
 
-# GameHub is a full-stack gaming backend prototype designed to manage players, matches, scores, and dynamic leaderboard rankings through a modern Angular dashboard.
 
-# 
+\*\*Full-Stack Gaming Backend Management Platform\*\*
 
-# \## Features
 
-# 
 
-# \- Gaming administration dashboard
+GameHub is a personal portfolio project designed to manage players, matches, scores, and dynamic leaderboard rankings through a modern gaming dashboard.
 
-# \- Player registration and management
 
-# \- Match creation and tracking
 
-# \- Score submission and validation
+\## Technology Stack
 
-# \- Duplicate username and score prevention
 
-# \- Dynamic leaderboard ranking
 
-# \- RESTful API integration
+\- Frontend: Angular 21, TypeScript, HTML, CSS
 
-# \- Error handling and input validation
+\- Backend: ASP.NET Core .NET 10, C#
 
-# \- Responsive dark-themed interface
+\- Database: Microsoft SQL Server
 
-# 
+\- ORM: Entity Framework Core
 
-# \## Technology Stack
+\- API Documentation: Swagger / OpenAPI
 
-# 
+\- Architecture: Layered Architecture
 
-# | Layer | Technology |
+\- Version Control: Git and GitHub
 
-# |---|---|
 
-# | Frontend | Angular 21, TypeScript, HTML, CSS |
 
-# | Backend | ASP.NET Core .NET 10, C# |
+\## Features
 
-# | Database | Microsoft SQL Server |
 
-# | ORM | Entity Framework Core |
 
-# | API Documentation | Swagger / OpenAPI |
+\- Gaming administration dashboard
 
-# | Architecture | Layered Architecture |
+\- Player registration and management
 
-# | Version Control | Git and GitHub |
+\- Match creation and tracking
 
-# 
+\- Score submission and validation
 
-# \## System Architecture
+\- Dynamic leaderboard ranking
 
-# 
+\- Duplicate username and score prevention
 
-# ```mermaid
+\- RESTful API integration
 
-# flowchart TD
+\- Responsive dark-themed interface
 
-# &#x20;   A\[Angular Frontend] --> B\[ASP.NET Core REST API]
 
-# &#x20;   B --> C\[Business Logic Layer]
 
-# &#x20;   C --> D\[Data Access Layer]
+\## System Architecture
 
-# &#x20;   D --> E\[Entity Framework Core]
 
-# &#x20;   E --> F\[(SQL Server)]
 
-# ```
+```mermaid
 
-# 
+flowchart TD
 
-# The backend follows a layered architecture to separate API endpoints, business rules, and database operations.
+&#x20;   A\[Angular Frontend] --> B\[ASP.NET Core API]
 
-# 
+&#x20;   B --> C\[Business Logic Layer]
 
-# \## Database Design
+&#x20;   C --> D\[Data Access Layer]
 
-# 
+&#x20;   D --> E\[Entity Framework Core]
 
-# ```mermaid
+&#x20;   E --> F\[(SQL Server)]
 
-# erDiagram
+```
 
-# &#x20;   PLAYERS ||--o{ SCORES : receives
 
-# &#x20;   MATCHES ||--o{ SCORES : contains
 
-# 
+\## Database Design
 
-# &#x20;   PLAYERS {
 
-# &#x20;       int PlayerId PK
 
-# &#x20;       string Username UK
+```mermaid
 
-# &#x20;       datetime CreatedAt
+erDiagram
 
-# &#x20;       bool IsActive
+&#x20;   PLAYERS ||--o{ SCORES : receives
 
-# &#x20;   }
+&#x20;   MATCHES ||--o{ SCORES : contains
 
-# 
 
-# &#x20;   MATCHES {
 
-# &#x20;       int MatchId PK
+&#x20;   PLAYERS {
 
-# &#x20;       string MatchName
+&#x20;       int PlayerId PK
 
-# &#x20;       string Status
+&#x20;       string Username UK
 
-# &#x20;       datetime CreatedAt
+&#x20;       datetime CreatedAt
 
-# &#x20;   }
+&#x20;       bool IsActive
 
-# 
+&#x20;   }
 
-# &#x20;   SCORES {
 
-# &#x20;       int ScoreId PK
 
-# &#x20;       int PlayerId FK
+&#x20;   MATCHES {
 
-# &#x20;       int MatchId FK
+&#x20;       int MatchId PK
 
-# &#x20;       int Points
+&#x20;       string MatchName
 
-# &#x20;       datetime CreatedAt
+&#x20;       string Status
 
-# &#x20;   }
+&#x20;       datetime CreatedAt
 
-# ```
+&#x20;   }
 
-# 
 
-# A composite unique index on PlayerId and MatchId prevents duplicate score records for the same player and match.
 
-# 
+&#x20;   SCORES {
 
-# \## API Endpoints
+&#x20;       int ScoreId PK
 
-# 
+&#x20;       int PlayerId FK
 
-# | Method | Endpoint | Description |
+&#x20;       int MatchId FK
 
-# |---|---|---|
+&#x20;       int Points
 
-# | GET | /api/Players | Retrieve all players |
+&#x20;       datetime CreatedAt
 
-# | GET | /api/Players/{id} | Retrieve a specific player |
+&#x20;   }
 
-# | POST | /api/Players | Register a player |
+```
 
-# | GET | /api/Matches | Retrieve all matches |
 
-# | GET | /api/Matches/{id} | Retrieve a specific match |
 
-# | POST | /api/Matches | Create a match |
+\## API Endpoints
 
-# | GET | /api/Scores | Retrieve all scores |
 
-# | GET | /api/Scores/{id} | Retrieve a specific score |
 
-# | POST | /api/Scores | Submit a player score |
+| Method | Endpoint |
 
-# | GET | /api/Scores/leaderboard | Retrieve player rankings |
+|---|---|
 
-# 
+| GET | /api/Players |
 
-# \## Getting Started
+| GET | /api/Players/{id} |
 
-# 
+| POST | /api/Players |
 
-# \### Prerequisites
+| GET | /api/Matches |
 
-# 
+| GET | /api/Matches/{id} |
 
-# \- .NET 10 SDK
+| POST | /api/Matches |
 
-# \- Node.js and npm
+| GET | /api/Scores |
 
-# \- SQL Server
+| GET | /api/Scores/{id} |
 
-# \- Entity Framework Core CLI tools
+| POST | /api/Scores |
 
-# 
+| GET | /api/Scores/leaderboard |
 
-# \### Backend
 
-# 
 
-# Configure the SQL Server connection string for your local environment.
+\## Getting Started
 
-# 
 
-# From the repository root:
 
-# 
+Prerequisites: .NET 10 SDK, Node.js, npm, SQL Server and EF Core CLI tools.
 
-# ```bash
 
-# dotnet restore
 
-# dotnet build
+Configure the SQL Server connection string before running the backend.
 
-# dotnet ef database update --project Backend/GameHub.DAL --startup-project Backend/GameHub.API
 
-# dotnet run --project Backend/GameHub.API
 
-# ```
+\### Backend
 
-# 
 
-# Swagger documentation:
 
-# 
+```bash
 
-# http://localhost:5199/swagger
+dotnet restore
 
-# 
+dotnet build
 
-# \### Frontend
+dotnet ef database update --project Backend/GameHub.DAL --startup-project Backend/GameHub.API
 
-# 
+dotnet run --project Backend/GameHub.API
 
-# ```bash
+```
 
-# cd Frontend
 
-# npm ci
 
-# npx ng serve --proxy-config proxy.conf.json
+Swagger: http://localhost:5199/swagger
 
-# ```
 
-# 
 
-# Open:
+\### Frontend
 
-# 
 
-# http://localhost:4200
 
-# 
+```bash
 
-# The Angular development proxy forwards API requests to the local ASP.NET Core backend.
+cd Frontend
 
-# 
+npm ci
 
-# \## Engineering Practices
+npx ng serve --proxy-config proxy.conf.json
 
-# 
+```
 
-# \- Separation of Concerns
 
-# \- Repository Pattern
 
-# \- Dependency Injection
+Application: http://localhost:4200
 
-# \- Data Transfer Objects (DTOs)
 
-# \- Asynchronous Programming
 
-# \- Entity Framework Core Migrations
+\## Engineering Practices
 
-# \- LINQ Aggregation and Ranking
 
-# \- Database Constraints
 
-# \- HTTP Status Codes and Error Handling
+\- Separation of Concerns
 
-# \- Feature Branch Git Workflow
+\- Repository Pattern
 
-# 
+\- Dependency Injection
 
-# \## Testing
+\- Data Transfer Objects
 
-# 
+\- Asynchronous Programming
 
-# Manual testing was performed through Swagger and the Angular interface to verify:
+\- Entity Framework Core Migrations
 
-# 
+\- LINQ Aggregation
 
-# \- Successful player and match creation
+\- Database Constraints
 
-# \- Data retrieval
+\- Input Validation
 
-# \- Duplicate username prevention
+\- Error Handling
 
-# \- Duplicate score prevention
+\- Feature Branch Workflow
 
-# \- Input validation
 
-# \- Missing resource handling
 
-# \- Leaderboard calculations
+\## Testing
 
-# \- Frontend and backend integration
 
-# 
 
-# \## Future Improvements
+Manual API and frontend integration testing covers player registration, match creation, score submission, duplicate prevention, input validation and leaderboard calculations.
 
-# 
 
-# \- Real-time leaderboard updates using SignalR
 
-# \- Authentication and authorization
+\## Future Improvements
 
-# \- Match lifecycle management
 
-# \- Server-authoritative score validation
 
-# \- Concurrent request handling
+\- SignalR real-time leaderboard updates
 
-# \- Automated unit and integration tests
+\- Authentication and authorization
 
-# \- Cloud deployment
+\- Match lifecycle management
 
-# 
+\- Server-authoritative score validation
 
-# \## Project Status
+\- Concurrent request handling
 
-# 
+\- Automated testing
 
-# Functional local MVP developed as a personal portfolio project. It demonstrates gaming backend concepts and full-stack development practices rather than a complete multiplayer game.
+\- Cloud deployment
 
-# 
 
-# \## Author
 
-# 
+\## Project Status
 
-# \*\*Sheika Albusafi\*\*
 
-# 
 
-# Software Development | .NET | Angular | SQL Server
+Functional local MVP demonstrating full-stack development and gaming backend concepts.
 
-# 
 
-# GitHub: https://github.com/Shizl9
 
-# 
+AI-assisted development tools were used for implementation, debugging and frontend design.
 
-# \## Development Approach
 
-# 
 
-# AI-assisted development tools were used to support implementation, debugging, and frontend design. The project includes manual integration and functional testing.
+\## Author
+
+
+
+\*\*Sheika Albusafi\*\*
+
+
+
+Software Development | .NET | Angular | SQL Server
+
+
+
+GitHub: https://github.com/Shizl9
 
