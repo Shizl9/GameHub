@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="Backend/GameHub.API/GameHub.API.csproj" />
+    <Project Path="Backend/GameHub.BLL/GameHub.BLL.csproj" />
+    <Project Path="Backend/GameHub.DAL/GameHub.DAL.csproj" />
+  </Folder>
+</Solution>
