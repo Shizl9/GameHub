@@ -1,0 +1,177 @@
+<section class="page-section" aria-labelledby="matches-heading">
+  <header class="page-header">
+    <div>
+      <h1 id="matches-heading" class="page-title">Matches</h1>
+      <p class="page-subtitle">
+        Create new matches and review existing match records and statuses from the API.
+      </p>
+    </div>
+    <div class="page-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="loading()"
+        (click)="loadMatches()"
+      >
+        <svg
+          class="btn-icon"
+          [class.spin]="loading()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <path d="M21 3v6h-6" />
+        </svg>
+        <span>{{ loading() ? 'Refreshing...' : 'Refresh' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="alert alert-error" role="alert">
+      <div class="alert-content">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4" />
+          <path d="M12 16h.01" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="loadMatches()">Retry</button>
+    </div>
+  }
+
+  <div class="workspace-split">
+    <section class="panel" aria-labelledby="create-match-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="create-match-heading" class="panel-title">Create Match</h2>
+          <p class="panel-description">Match names must contain 3 to 100 characters.</p>
+        </div>
+      </div>
+
+      @if (successMessage(); as message) {
+        <div class="alert alert-success" role="status">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>{{ message }}</span>
+          </div>
+        </div>
+      }
+
+      @if (submitError(); as error) {
+        <div class="alert alert-error" role="alert">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span>{{ error }}</span>
+          </div>
+        </div>
+      }
+
+      <form class="form-stack" [formGroup]="matchForm" (ngSubmit)="submitMatch()" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="match-name">Match Name</label>
+          <input
+            id="match-name"
+            type="text"
+            class="form-input"
+            formControlName="matchName"
+            placeholder="e.g. Desert Arena"
+            autocomplete="off"
+            maxlength="100"
+            [class.invalid]="matchNameControl.invalid && matchNameControl.touched"
+            [attr.aria-invalid]="matchNameControl.invalid && matchNameControl.touched"
+            aria-describedby="match-name-hint match-name-error"
+          />
+          <p id="match-name-hint" class="form-hint">
+            {{ matchNameControl.value.trim().length }} / 100 characters
+          </p>
+          @if (matchNameControl.invalid && matchNameControl.touched) {
+            <p id="match-name-error" class="form-error" role="alert">
+              @if (matchNameControl.hasError('required')) {
+                Match name is required.
+              } @else if (matchNameControl.hasError('minlength')) {
+                Match name must contain at least 3 characters.
+              } @else if (matchNameControl.hasError('maxlength')) {
+                Match name must not exceed 100 characters.
+              }
+            </p>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Creating Match...' : 'Create Match' }}
+        </button>
+      </form>
+
+      <div class="api-note">
+        New matches start in <strong>Pending</strong> status. Status update endpoints are not
+        included in the current backend API.
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="match-list-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="match-list-heading" class="panel-title">Match List</h2>
+          <p class="panel-description tabular">{{ matches().length }} total matches</p>
+        </div>
+      </div>
+
+      @if (loading() && matches().length === 0) {
+        <div class="skeleton-list" aria-busy="true" aria-label="Loading matches">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+      } @else if (matches().length === 0 && !loadError()) {
+        <div class="empty-state">
+          <p class="empty-state-title">No matches available</p>
+          <p class="empty-state-text">
+            Create your first match using the form to start recording player scores.
+          </p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Match Name</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-right">Created At</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (match of matches(); track match.matchId) {
+                <tr>
+                  <td class="mono text-muted">#{{ match.matchId }}</td>
+                  <td class="match-name-cell">{{ match.matchName }}</td>
+                  <td>
+                    <span [class]="getStatusClass(match.status)">{{ match.status }}</span>
+                  </td>
+                  <td class="text-right mono text-muted">
+                    {{ match.createdAt | date: 'medium' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</section>

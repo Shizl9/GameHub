@@ -1,0 +1,254 @@
+<section class="page-section" aria-labelledby="scores-heading">
+  <header class="page-header">
+    <div>
+      <h1 id="scores-heading" class="page-title">Scores</h1>
+      <p class="page-subtitle">
+        Submit match scores using registered players and matches. Each player may have one score per match.
+      </p>
+    </div>
+    <div class="page-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="loading()"
+        (click)="loadData()"
+      >
+        <svg
+          class="btn-icon"
+          [class.spin]="loading()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <path d="M21 3v6h-6" />
+        </svg>
+        <span>{{ loading() ? 'Refreshing...' : 'Refresh' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="alert alert-error" role="alert">
+      <div class="alert-content">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4" />
+          <path d="M12 16h.01" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="loadData()">Retry</button>
+    </div>
+  }
+
+  <div class="workspace-split">
+    <section class="panel" aria-labelledby="submit-score-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="submit-score-heading" class="panel-title">Submit Score</h2>
+          <p class="panel-description">Points must be an integer between 0 and 1,000,000.</p>
+        </div>
+      </div>
+
+      @if (!loading() && !loadError() && !canSubmitScores()) {
+        <div class="alert alert-info" role="status">
+          <div class="alert-content">
+            <span>
+              Add at least one
+              <a class="inline-link" routerLink="/players">player</a>
+              and one
+              <a class="inline-link" routerLink="/matches">match</a>
+              before submitting scores.
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (successMessage(); as message) {
+        <div class="alert alert-success" role="status">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>{{ message }}</span>
+          </div>
+        </div>
+      }
+
+      @if (submitError(); as error) {
+        <div class="alert alert-error" role="alert">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span>{{ error }}</span>
+          </div>
+        </div>
+      }
+
+      @if (duplicateScoreExists()) {
+        <div class="alert alert-warning" role="status">
+          <div class="alert-content">
+            <span>
+              A score already exists for this player and match. Submitting will be rejected by the API with HTTP 409.
+            </span>
+          </div>
+        </div>
+      }
+
+      <form class="form-stack" [formGroup]="scoreForm" (ngSubmit)="submitScore()" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="score-player">Player</label>
+          <select
+            id="score-player"
+            class="form-select"
+            formControlName="playerId"
+            (change)="onPlayerChange($event)"
+            [class.invalid]="playerIdControl.invalid && playerIdControl.touched"
+            [attr.aria-invalid]="playerIdControl.invalid && playerIdControl.touched"
+            aria-describedby="score-player-error"
+          >
+            <option value="">Select a player...</option>
+            @for (player of players(); track player.playerId) {
+              <option [value]="player.playerId">
+                {{ player.username }} (#{{ player.playerId }})
+              </option>
+            }
+          </select>
+          @if (playerIdControl.invalid && playerIdControl.touched) {
+            <p id="score-player-error" class="form-error" role="alert">
+              Please select a valid player.
+            </p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="score-match">Match</label>
+          <select
+            id="score-match"
+            class="form-select"
+            formControlName="matchId"
+            (change)="onMatchChange($event)"
+            [class.invalid]="matchIdControl.invalid && matchIdControl.touched"
+            [attr.aria-invalid]="matchIdControl.invalid && matchIdControl.touched"
+            aria-describedby="score-match-error"
+          >
+            <option value="">Select a match...</option>
+            @for (match of matches(); track match.matchId) {
+              <option [value]="match.matchId">
+                {{ match.matchName }} — {{ match.status }} (#{{ match.matchId }})
+              </option>
+            }
+          </select>
+          @if (matchIdControl.invalid && matchIdControl.touched) {
+            <p id="score-match-error" class="form-error" role="alert">
+              Please select a valid match.
+            </p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="score-points">Points</label>
+          <input
+            id="score-points"
+            type="number"
+            inputmode="numeric"
+            class="form-input mono"
+            formControlName="points"
+            min="0"
+            max="1000000"
+            step="1"
+            placeholder="0 - 1000000"
+            [class.invalid]="pointsControl.invalid && pointsControl.touched"
+            [attr.aria-invalid]="pointsControl.invalid && pointsControl.touched"
+            aria-describedby="score-points-error"
+          />
+          @if (pointsControl.invalid && pointsControl.touched) {
+            <p id="score-points-error" class="form-error" role="alert">
+              @if (pointsControl.hasError('required')) {
+                Points are required.
+              } @else if (pointsControl.hasError('integer')) {
+                Points must be a whole non-negative integer.
+              } @else if (pointsControl.hasError('min')) {
+                Points cannot be less than 0.
+              } @else if (pointsControl.hasError('max')) {
+                Points cannot exceed 1,000,000.
+              }
+            </p>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="submitting() || !canSubmitScores()">
+          {{ submitting() ? 'Submitting Score...' : 'Submit Score' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="score-records-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="score-records-heading" class="panel-title">Recorded Scores</h2>
+          <p class="panel-description tabular">{{ scores().length }} submitted scores</p>
+        </div>
+        <a class="section-link" routerLink="/leaderboard">View leaderboard</a>
+      </div>
+
+      @if (loading() && scores().length === 0) {
+        <div class="skeleton-list" aria-busy="true" aria-label="Loading scores">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+      } @else if (scores().length === 0 && !loadError()) {
+        <div class="empty-state">
+          <p class="empty-state-title">No scores recorded yet</p>
+          <p class="empty-state-text">
+            Choose a player, select a match, and enter points to record the first score.
+          </p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Player</th>
+                <th scope="col">Match</th>
+                <th scope="col" class="text-right">Points</th>
+                <th scope="col" class="text-right">Recorded At</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (score of sortedScores(); track score.scoreId) {
+                <tr>
+                  <td class="mono text-muted">#{{ score.scoreId }}</td>
+                  <td class="player-cell">
+                    <span>{{ getPlayerLabel(score.playerId) }}</span>
+                    <span class="cell-sub mono">#{{ score.playerId }}</span>
+                  </td>
+                  <td>
+                    <span>{{ getMatchLabel(score.matchId) }}</span>
+                    <span class="cell-sub mono">#{{ score.matchId }}</span>
+                  </td>
+                  <td class="text-right mono points-cell">{{ score.points | number }}</td>
+                  <td class="text-right mono text-muted">
+                    {{ score.createdAt | date: 'medium' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</section>

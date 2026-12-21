@@ -1,0 +1,207 @@
+<section class="page-section" aria-labelledby="players-heading">
+  <header class="page-header">
+    <div>
+      <h1 id="players-heading" class="page-title">Players</h1>
+      <p class="page-subtitle">
+        Search registered players and add new player accounts to the GameHub backend.
+      </p>
+    </div>
+    <div class="page-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="loading()"
+        (click)="loadPlayers()"
+      >
+        <svg
+          class="btn-icon"
+          [class.spin]="loading()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <path d="M21 3v6h-6" />
+        </svg>
+        <span>{{ loading() ? 'Refreshing...' : 'Refresh' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="alert alert-error" role="alert">
+      <div class="alert-content">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4" />
+          <path d="M12 16h.01" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="loadPlayers()">Retry</button>
+    </div>
+  }
+
+  <div class="workspace-split">
+    <section class="panel" aria-labelledby="add-player-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="add-player-heading" class="panel-title">Add Player</h2>
+          <p class="panel-description">Usernames must be unique and 3 to 50 characters long.</p>
+        </div>
+      </div>
+
+      @if (successMessage(); as message) {
+        <div class="alert alert-success" role="status">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>{{ message }}</span>
+          </div>
+        </div>
+      }
+
+      @if (submitError(); as error) {
+        <div class="alert alert-error" role="alert">
+          <div class="alert-content">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span>{{ error }}</span>
+          </div>
+        </div>
+      }
+
+      <form class="form-stack" [formGroup]="playerForm" (ngSubmit)="submitPlayer()" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="player-username">Username</label>
+          <input
+            id="player-username"
+            type="text"
+            class="form-input"
+            formControlName="username"
+            placeholder="e.g. Shadow"
+            autocomplete="off"
+            maxlength="50"
+            [class.invalid]="usernameControl.invalid && usernameControl.touched"
+            [attr.aria-invalid]="usernameControl.invalid && usernameControl.touched"
+            aria-describedby="username-hint username-error"
+          />
+          <p id="username-hint" class="form-hint">
+            {{ usernameControl.value.trim().length }} / 50 characters
+          </p>
+          @if (usernameControl.invalid && usernameControl.touched) {
+            <p id="username-error" class="form-error" role="alert">
+              @if (usernameControl.hasError('required')) {
+                Username is required.
+              } @else if (usernameControl.hasError('minlength')) {
+                Username must contain at least 3 characters.
+              } @else if (usernameControl.hasError('maxlength')) {
+                Username must not exceed 50 characters.
+              }
+            </p>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Adding Player...' : 'Add Player' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="player-list-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="player-list-heading" class="panel-title">Registered Players</h2>
+          <p class="panel-description tabular">
+            {{ players().length }} total · {{ activeCount() }} active
+          </p>
+        </div>
+
+        <div class="search-box">
+          <label class="sr-only" for="player-search">Search players by username or ID</label>
+          <input
+            id="player-search"
+            type="search"
+            class="form-input search-input"
+            placeholder="Search username or ID..."
+            [value]="searchTerm()"
+            (input)="onSearchInput($event)"
+          />
+          @if (searchTerm()) {
+            <button type="button" class="clear-btn" (click)="clearSearch()">Clear</button>
+          }
+        </div>
+      </div>
+
+      @if (loading() && players().length === 0) {
+        <div class="skeleton-list" aria-busy="true" aria-label="Loading players">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+      } @else if (players().length === 0 && !loadError()) {
+        <div class="empty-state">
+          <p class="empty-state-title">No players registered</p>
+          <p class="empty-state-text">
+            Use the Add Player form to register your first GameHub player.
+          </p>
+        </div>
+      } @else if (filteredPlayers().length === 0) {
+        <div class="empty-state">
+          <p class="empty-state-title">No matching players</p>
+          <p class="empty-state-text">
+            No player matches "{{ searchTerm() }}". Try another username or player ID.
+          </p>
+          <div class="empty-state-action">
+            <button type="button" class="btn btn-secondary" (click)="clearSearch()">
+              Clear Search
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Username</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-right">Created At</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (player of filteredPlayers(); track player.playerId) {
+                <tr>
+                  <td class="mono text-muted">#{{ player.playerId }}</td>
+                  <td class="player-username-cell">{{ player.username }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-active]="player.isActive"
+                      [class.status-inactive]="!player.isActive"
+                    >
+                      {{ player.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                  <td class="text-right mono text-muted">
+                    {{ player.createdAt | date: 'medium' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</section>

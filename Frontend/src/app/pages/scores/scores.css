@@ -1,0 +1,36 @@
+.inline-link {
+  color: var(--accent-cyan);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.section-link {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+}
+
+.section-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.player-cell {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cell-sub {
+  display: inline-block;
+  margin-left: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.points-cell {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
